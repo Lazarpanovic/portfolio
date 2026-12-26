@@ -1,13 +1,16 @@
 import Head from "next/head";
 import Link from "next/link";
 import { GetStaticPaths, GetStaticProps } from "next";
-import { useEffect, useMemo, useState } from "react";
-import Navbar from "../../src/components/layout/Navbar";
-import Footer from "../../src/components/layout/Footer";
-import Reveal from "../../src/components/ui/Reveal";
-import { useTheme } from "../../src/hooks/use-theme";
+import { useEffect, useRef, useState } from "react";
 import { blogPosts, BlogPost } from "../../src/data/blogs";
-import CodeBlock from "../../src/components/ui/CodeBlock";
+import { personalInfo } from "../../src/data/personal";
+import PostBlock from "../../src/components/ui/PostBlock";
+import RichText from "../../src/components/ui/RichText";
+import PostRow from "../../src/components/ui/PostRow";
+import Title from "../../src/components/ui/Title";
+import { clamp01, useScrollFrame } from "../../src/hooks/use-scroll-frame";
+
+const siteUrl = "https://www.lazarpanovic.dev";
 
 type BlogPostPageProps = {
   post: BlogPost;
@@ -21,27 +24,64 @@ function slugifyHeading(value: string) {
     .replace(/\s+/g, "-");
 }
 
+// how much of the article is behind the reader, shown along the top edge
+const updateProgress = (element: HTMLElement) => {
+  const { top, height } = element.getBoundingClientRect();
+  const progress = clamp01(-top / (height - window.innerHeight));
+  element.style.setProperty("--read", progress.toFixed(4));
+};
+
 export default function BlogPostPage({ post }: BlogPostPageProps) {
-  const blogJsonLd = {
+  const url = `${siteUrl}/blog/${post.slug}`;
+  const image = `${siteUrl}/blog/${post.slug}.png`;
+
+  const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "BlogPosting",
-    headline: post.title,
-    description: post.seoDescription,
-    author: {
-      "@type": "Person",
-      name: "Lazar Panović",
-    },
-    datePublished: post.date,
-    image: "https://www.lazarpanovic.dev/og.png",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        headline: post.title,
+        description: post.seoDescription,
+        image,
+        datePublished: post.published,
+        dateModified: post.updated,
+        inLanguage: "en",
+        keywords: post.keywords,
+        mainEntityOfPage: url,
+        author: {
+          "@type": "Person",
+          name: personalInfo.name,
+          url: siteUrl,
+          jobTitle: personalInfo.title,
+          sameAs: [personalInfo.github, personalInfo.linkedin],
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { name: "Home", item: siteUrl },
+          { name: "Guides", item: `${siteUrl}/blogs` },
+          { name: post.title, item: url },
+        ].map((crumb, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          ...crumb,
+        })),
+      },
+    ],
   };
 
-  const { isDark, toggleTheme } = useTheme();
-  const currentYear = useMemo(() => new Date().getFullYear(), []);
+  const related = post.related.flatMap(
+    (slug) => blogPosts.find((item) => item.slug === slug) ?? [],
+  );
+
+  const article = useRef<HTMLElement | null>(null);
+  useScrollFrame(article, updateProgress);
 
   const [activeSection, setActiveSection] = useState<string>("");
 
   useEffect(() => {
-    const headingIds = post.content.sections.map((section) =>
+    const headingIds = post.sections.map((section) =>
       slugifyHeading(section.heading),
     );
 
@@ -80,191 +120,147 @@ export default function BlogPostPage({ post }: BlogPostPageProps) {
   }, [post]);
 
   return (
-    <div className={isDark ? "dark" : ""}>
+    <>
       <Head>
-        <meta property="og:type" content="article" />
-        <meta property="article:author" content="Lazar Panović" />
-        <meta property="article:section" content={post.category} />
         <title>{post.seoTitle}</title>
         <meta name="description" content={post.seoDescription} />
-        <link
-          rel="canonical"
-          href={`https://www.lazarpanovic.dev/blog/${post.slug}`}
-        />
+        <meta name="author" content={personalInfo.name} />
+        <link rel="canonical" href={url} />
+
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content={personalInfo.name} />
+        <meta property="og:title" content={post.title} />
+        <meta property="og:description" content={post.seoDescription} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={post.title} />
+        <meta property="article:published_time" content={post.published} />
+        <meta property="article:modified_time" content={post.updated} />
+        <meta property="article:section" content={post.category} />
+        <meta name="twitter:card" content="summary_large_image" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(blogJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </Head>
 
-      <main className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-white">
-        <Navbar isDark={isDark} onToggleTheme={toggleTheme} />
+      <article
+        ref={article}
+        className="wrap pb-[clamp(4rem,7vw,7rem)] pt-[calc(var(--nav)+2.5rem)]"
+      >
+        <div
+          aria-hidden="true"
+          className="fixed inset-x-0 top-0 z-[110] h-[2px] origin-left bg-accent"
+          style={{ transform: "scaleX(var(--read, 0))" }}
+        />
 
-        <section className="mx-auto max-w-7xl px-6 pb-16 pt-16 sm:px-8 lg:px-10">
-          <div className="py-12 sm:py-16 lg:py-20">
-            <Reveal>
-              <div className="mx-auto max-w-5xl">
-                <Link
-                  href="/blogs"
-                  className="text-sm font-semibold text-cyan-600 transition hover:text-cyan-700 dark:text-cyan-300 dark:hover:text-cyan-200"
-                >
-                  ← Back to blogs
-                </Link>
+        <Link href="/blogs" className="link">
+          Back to blogs
+        </Link>
 
-                <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
-                  <span className="inline-flex rounded-full bg-cyan-50 px-3 py-1 font-semibold text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300">
-                    {post.category}
-                  </span>
-                  <span className="text-zinc-500 dark:text-zinc-400">
-                    {post.date}
-                  </span>
-                  <span className="text-zinc-400">•</span>
-                  <span className="text-zinc-500 dark:text-zinc-400">
-                    {post.readingTime}
-                  </span>
-                </div>
+        <Title
+          as="h1"
+          className="mt-8 max-w-[26ch] text-[clamp(2rem,1.6rem+1.8vw,3.25rem)] leading-[1.1]"
+        >
+          {post.title}
+        </Title>
 
-                <h1 className="mt-6 max-w-4xl text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
-                  {post.title}
-                </h1>
+        <p data-reveal="up" className="mt-4 text-sm text-muted">
+          By{" "}
+          <Link href="/#about" className="link">
+            {personalInfo.name}
+          </Link>
+          , updated <time dateTime={post.updated}>{post.date}</time>,{" "}
+          {post.readingTime}
+        </p>
 
-                <p className="mt-6 max-w-3xl text-base leading-7 text-zinc-600 dark:text-zinc-300 sm:text-lg sm:leading-8">
-                  {post.content.intro}
-                </p>
-              </div>
-            </Reveal>
+        <div className="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-12 lg:gap-10">
+          <aside className="hidden lg:col-span-4 lg:block">
+            <nav
+              aria-label="On this page"
+              className="sticky top-28 max-h-[calc(100svh-7rem)] max-w-[340px] overflow-y-auto"
+            >
+              <p className="mb-3 text-sm font-medium">On this page</p>
+              {post.sections.map((section) => {
+                const sectionId = slugifyHeading(section.heading);
+                const isActive = activeSection === sectionId;
 
-            <div className="mx-auto mt-14 grid max-w-7xl gap-10 lg:grid-cols-[minmax(0,0.78fr)_0.22fr] lg:gap-12">
-              <div className="min-w-0 space-y-10">
-                {post.content.sections.map((section) => (
-                  <Reveal key={section.heading}>
-                    <section className="min-w-0 rounded-[2rem] border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-white/5 sm:p-8">
-                      <h2
-                        id={slugifyHeading(section.heading)}
-                        className="scroll-mt-32 text-2xl font-bold tracking-tight sm:text-3xl"
-                      >
-                        {section.heading}
-                      </h2>
+                return (
+                  <a
+                    key={section.heading}
+                    href={`#${sectionId}`}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`block rounded-xl px-3 py-2 text-sm leading-snug transition-[color,background-color,transform] duration-300 ${
+                      isActive
+                        ? "bg-well font-medium text-accent"
+                        : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {section.heading}
+                  </a>
+                );
+              })}
+            </nav>
+          </aside>
 
-                      <div className="mt-5 space-y-4">
-                        {section.paragraphs.map((paragraph, index) => (
-                          <p
-                            key={index}
-                            className="text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8"
-                          >
-                            {paragraph}
-                          </p>
-                        ))}
-                      </div>
+          <div className="min-w-0 lg:col-span-8">
+            <p data-reveal="up" className="max-w-[60ch] text-lead">
+              {post.intro}
+            </p>
 
-                      {section.bullets?.length ? (
-                        <div className="mt-6 grid gap-3">
-                          {section.bullets.map((bullet) => (
-                            <div
-                              key={bullet}
-                              className="rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-7 text-zinc-700 dark:border-white/10 dark:bg-zinc-900 dark:text-zinc-200"
-                            >
-                              {bullet}
-                            </div>
-                          ))}
-                        </div>
-                      ) : null}
-
-                      {section.codeBlocks?.length ? (
-                        <div className="mt-8 space-y-5">
-                          {section.codeBlocks.map((block, index) => (
-                            <CodeBlock
-                              key={`${block.label ?? block.language}-${index}`}
-                              code={block.code}
-                              label={block.label}
-                              language={block.language}
-                            />
-                          ))}
-                        </div>
-                      ) : null}
-                    </section>
-                  </Reveal>
+            <div className="mt-8 max-w-[72ch] rounded-panel border border-line bg-surface p-6">
+              <h2 className="text-base">Before you start</h2>
+              <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[15px] text-muted marker:text-accent">
+                {post.needs.map((need) => (
+                  <li key={need}>
+                    <RichText>{need}</RichText>
+                  </li>
                 ))}
-              </div>
-
-              <aside className="hidden lg:block">
-                <div className="sticky top-28 rounded-[1.75rem] border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-300">
-                    On this page
-                  </p>
-
-                  <div className="relative mt-5 pl-4">
-                    <div className="absolute bottom-0 left-[7px] top-0 w-px bg-zinc-200 dark:bg-white/10" />
-
-                    <div className="flex flex-col gap-2">
-                      {post.content.sections.map((section) => {
-                        const sectionId = slugifyHeading(section.heading);
-                        const isActive = activeSection === sectionId;
-
-                        return (
-                          <a
-                            key={section.heading}
-                            href={`#${sectionId}`}
-                            className={`group relative rounded-xl py-2 pl-5 pr-3 text-sm leading-6 transition ${
-                              isActive
-                                ? "bg-cyan-50 text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300"
-                                : "text-zinc-600 hover:bg-zinc-100 hover:text-cyan-600 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-cyan-300"
-                            }`}
-                          >
-                            <span
-                              className={`absolute left-0 top-4 h-3 w-3 rounded-full border transition-all duration-300 ${
-                                isActive
-                                  ? "scale-110 border-cyan-500 bg-cyan-500 shadow-[0_0_0_4px_rgba(6,182,212,0.12)] dark:shadow-[0_0_0_4px_rgba(34,211,238,0.12)]"
-                                  : "border-zinc-300 bg-white group-hover:border-cyan-400 dark:border-white/20 dark:bg-zinc-950"
-                              }`}
-                            />
-                            {section.heading}
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-              </aside>
+              </ul>
+              <p className="mt-4 text-sm text-muted">
+                Written for {post.versions}.
+              </p>
             </div>
 
-            <Reveal>
-              <div className="mx-auto mt-16 max-w-5xl rounded-[2rem] border border-cyan-200 bg-gradient-to-br from-cyan-50 via-white to-white p-6 shadow-sm dark:border-cyan-400/20 dark:from-cyan-400/10 dark:via-white/5 dark:to-white/5 sm:p-8">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700 dark:text-cyan-300">
-                  Continue exploring
-                </p>
-                <h3 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-                  More articles and full stack work
-                </h3>
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8">
-                  If this article was useful, you can also explore more writing
-                  on backend architecture, database-driven applications, and
-                  full stack product development.
-                </p>
+            {post.sections.map((section) => (
+              <section key={section.heading} className="mt-12 min-w-0">
+                <h2
+                  id={slugifyHeading(section.heading)}
+                  data-reveal="up"
+                  className="scroll-mt-28 text-[clamp(1.375rem,1.2rem+0.6vw,1.75rem)] leading-[1.25]"
+                >
+                  {section.heading}
+                </h2>
 
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    href="/blogs"
-                    className="inline-flex items-center justify-center rounded-full bg-zinc-900 px-5 py-3 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg dark:bg-white dark:text-zinc-900"
-                  >
-                    View all blogs
-                  </Link>
-
-                  <Link
-                    href="/full-stack-developer"
-                    className="inline-flex items-center justify-center rounded-full border border-zinc-300 px-5 py-3 text-sm font-semibold text-zinc-900 transition hover:-translate-y-0.5 hover:border-cyan-500 hover:text-cyan-600 dark:border-white/10 dark:text-white dark:hover:border-cyan-400 dark:hover:text-cyan-300"
-                  >
-                    Full stack page
-                  </Link>
+                <div className="mt-5 space-y-5">
+                  {section.blocks.map((block, index) => (
+                    <PostBlock key={index} block={block} />
+                  ))}
                 </div>
-              </div>
-            </Reveal>
+              </section>
+            ))}
           </div>
-        </section>
+        </div>
+      </article>
 
-        <Footer currentYear={currentYear} />
-      </main>
-    </div>
+      <section className="wrap pb-[clamp(4rem,7vw,7rem)]">
+        <Title>Keep reading</Title>
+        <ul className="mt-10 space-y-3">
+          {related.map((item, index) => (
+            <PostRow key={item.slug} post={item} index={index} />
+          ))}
+        </ul>
+        <p data-reveal="up" className="mt-8">
+          Or see what I do as a{" "}
+          <Link href="/full-stack-developer" className="link">
+            full stack software engineer
+          </Link>
+          .
+        </p>
+      </section>
+    </>
   );
 }
 

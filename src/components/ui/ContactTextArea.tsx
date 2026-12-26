@@ -17,26 +17,27 @@ export default function ContactTextarea({
 }: ContactTextareaProps) {
   return (
     <div className="relative">
-      <div
-        className={`floating-field ${error ? "floating-field-error" : ""} min-h-[180px]`}
-      >
+      <div className={`floating-field ${error ? "floating-field-error" : ""}`}>
         <textarea
           id={name}
           name={name}
           value={value}
           onChange={onChange}
           placeholder=" "
-          className="floating-textarea peer"
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${name}-error` : undefined}
+          className="floating-textarea"
         />
-        <label
-          htmlFor={name}
-          className="floating-label floating-label-textarea"
-        >
+        <label htmlFor={name} className="floating-label">
           {label}
         </label>
       </div>
 
-      {error ? <p className="input-error-text">{error}</p> : null}
+      {error ? (
+        <p id={`${name}-error`} className="input-error-text">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }

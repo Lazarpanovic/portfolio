@@ -2,11 +2,11 @@ import { ExperienceItem } from "../types/portfolio";
 
 export const experienceItems: ExperienceItem[] = [
   {
-    period: "Jan 2023 — Present",
+    period: "Nov 2022 — Present",
     title: "Software Engineer",
     subtitle: "Stellar Software · Full-time · Remote",
     description:
-      "Working as a full stack developer on internal and client-facing applications. Focused on building scalable backend systems with NestJS and TypeORM, designing APIs, and handling complex data workflows across PostgreSQL and MSSQL. On the frontend, delivering responsive and user-friendly interfaces with React and Next.js.",
+      "Joined as an intern, moved to frontend and mobile development, and have worked full stack since spring 2023. On the main product, a billing platform, I share the full scope of work with the lead engineer: NestJS and MSSQL on the backend, React in front, integrations with ERP and CRM systems, and the Azure infrastructure under it.",
     tags: [
       "NestJS",
       "TypeORM",
@@ -14,11 +14,12 @@ export const experienceItems: ExperienceItem[] = [
       "MSSQL",
       "React",
       "Next.js",
+      "React Native",
       "Azure",
     ],
   },
   {
-    period: "Oct 2021 — Jan 2023",
+    period: "Oct 2021 — Nov 2022",
     title: "Web Developer",
     subtitle: "Freelance · Remote",
     description:

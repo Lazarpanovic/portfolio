@@ -1,79 +1,40 @@
 import { experienceItems } from "../../data/experience";
-import SectionHeading from "../ui/SectionHeading";
-import Reveal from "../ui/Reveal";
+import StackPanels from "../ui/StackPanels";
+import Title from "../ui/Title";
 
 export default function ExperienceSection() {
   return (
-    <section className="py-16 sm:py-20">
-      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-10">
-        <Reveal>
-          <>
-            <SectionHeading
-              label="Experience"
-              title="Professional experience building full stack applications, backend systems, and scalable APIs."
-              className="max-w-4xl"
-            />
-
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8">
-              My experience includes building full stack applications, scalable
-              backend systems, API integrations, reporting flows, and
-              database-driven business logic for internal products and client
-              platforms.
-            </p>
-
-            <div className="relative mt-8 sm:mt-12">
-              <div className="absolute left-3 top-0 hidden h-full w-px bg-zinc-200 dark:bg-white/10 lg:block" />
-
-              <div className="space-y-4 sm:space-y-6">
-                {experienceItems.map((item) => (
-                  <div
-                    key={`${item.period}-${item.title}`}
-                    className="relative lg:pl-14"
-                  >
-                    <div className="absolute left-0 top-8 hidden h-7 w-7 items-center justify-center rounded-full border border-cyan-200 bg-white text-cyan-600 shadow-sm dark:border-cyan-400/20 dark:bg-zinc-950 dark:text-cyan-300 lg:flex">
-                      <span className="h-2.5 w-2.5 rounded-full bg-cyan-500 dark:bg-cyan-300" />
-                    </div>
-
-                    <div className="overflow-hidden rounded-[1.5rem] border border-zinc-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-white/5 sm:rounded-[2rem]">
-                      <div className="border-b border-zinc-200 bg-zinc-50 px-5 py-4 dark:border-white/10 dark:bg-zinc-900/40 sm:px-6">
-                        <div className="flex flex-col gap-3">
-                          <div className="flex flex-wrap items-center gap-3">
-                            <h3 className="text-xl font-semibold sm:text-2xl">
-                              {item.title}
-                            </h3>
-
-                            <span className="inline-flex rounded-full bg-cyan-50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300 sm:text-xs">
-                              {item.period}
-                            </span>
-                          </div>
-
-                          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-zinc-500 dark:text-zinc-400 sm:text-sm">
-                            {item.subtitle}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="p-5 sm:p-6">
-                        <p className="text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8">
-                          {item.description}
-                        </p>
-
-                        <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
-                          {item.tags.map((tag) => (
-                            <span key={tag} className="tag">
-                              {tag}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        </Reveal>
+    <section id="experience" className="wrap pb-[clamp(4rem,7vw,7rem)]">
+      <div className="mb-8 grid gap-4 lg:mb-12 lg:grid-cols-12 lg:items-end lg:gap-10">
+        <Title className="text-head lg:col-span-7">Where I’ve worked</Title>
+        <p data-reveal="up" className="max-w-[56ch] text-muted lg:col-span-5">
+          Billing, travel, asset tracking, quoting and education: products where
+          the data has to be right. Outside of work I mentor a junior developer.
+        </p>
       </div>
+
+      <StackPanels>
+        {experienceItems.map((item) => (
+          <article
+            key={item.period}
+            className="grid gap-5 lg:grid-cols-12 lg:gap-10"
+          >
+            <div className="lg:col-span-4">
+              <h3 className="text-xl">{item.title}</h3>
+              <p className="mt-2 text-sm text-accent">{item.period}</p>
+              <p className="text-sm text-muted">{item.subtitle}</p>
+            </div>
+            <div className="lg:col-span-8">
+              <p className="max-w-[68ch] text-muted">{item.description}</p>
+              <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium">
+                {item.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </StackPanels>
     </section>
   );
 }
