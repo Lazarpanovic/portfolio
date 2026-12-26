@@ -1,104 +1,101 @@
-import SectionHeading from "../ui/SectionHeading";
-import Reveal from "../ui/Reveal";
+import { useRef } from "react";
+import Link from "next/link";
+import { clamp01, useScrollFrame } from "../../hooks/use-scroll-frame";
+import ApiConsole from "../ui/ApiConsole";
+import Title from "../ui/Title";
+
+const statement =
+  "I build backend systems with Node.js, NestJS and TypeORM: APIs, business logic and data in PostgreSQL, MSSQL and MongoDB. Then I carry the work through to polished interfaces in React and Next.js.";
+
+const facts = [
+  {
+    title: "Backend",
+    text: "APIs, data modeling, reporting flows, authentication and scalable application logic.",
+    href: "/backend-developer",
+    link: "Backend work",
+  },
+  {
+    title: "Frontend",
+    text: "Responsive, component-driven interfaces with React, Next.js, Tailwind and Chakra UI.",
+    href: "/full-stack-developer",
+    link: "Full stack work",
+  },
+  {
+    title: "Databases",
+    text: "Schemas, queries and reports in PostgreSQL and MSSQL, built around real business rules.",
+    href: "/database-driven-applications",
+    link: "Database work",
+  },
+  {
+    title: "Workflow",
+    text: "Azure, Git, Jira and Scrum. Comfortable with deployment and day-to-day product work.",
+    href: "/nestjs-developer",
+    link: "NestJS work",
+  },
+];
+
+// words take ink one by one as the paragraph crosses the screen
+const inkWords = (paragraph: HTMLElement) => {
+  const box = paragraph.getBoundingClientRect();
+  const progress = clamp01(
+    (window.innerHeight * 0.88 - box.top) / (window.innerHeight * 0.5),
+  );
+  const words = paragraph.children;
+  const lit = Math.round(progress * words.length);
+
+  for (let index = 0; index < words.length; index++) {
+    words[index].classList.toggle("text-muted", index >= lit);
+    words[index].classList.toggle("opacity-60", index >= lit);
+  }
+};
 
 export default function AboutSection() {
+  const ref = useRef<HTMLParagraphElement | null>(null);
+  useScrollFrame(ref, inkWords);
+
   return (
-    <section
-      id="about"
-      className="border-y border-zinc-200 bg-white/70 py-16 dark:border-white/10 dark:bg-white/[0.03] sm:py-20"
-    >
-      <div className="mx-auto max-w-7xl px-6 sm:px-8 lg:px-10">
-        <Reveal>
-          <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-10">
-            <div>
-              <SectionHeading
-                label="About me"
-                title="Full Stack Developer specialized in backend systems, scalable APIs, and modern web applications."
-                className="max-w-4xl"
-              />
+    <section id="about" className="wrap section">
+      <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+        <Title className="text-head lg:col-span-5">
+          I start with the backend
+        </Title>
+        <p
+          ref={ref}
+          className="text-[clamp(1.125rem,1rem+0.6vw,1.5rem)] leading-[1.5] lg:col-span-7"
+        >
+          {statement.split(" ").map((word, index) => (
+            <span
+              key={index}
+              className="transition-[color,opacity] duration-500"
+            >
+              {word}{" "}
+            </span>
+          ))}
+        </p>
+      </div>
 
-              <div className="mt-6 grid gap-4 sm:mt-8 sm:gap-5">
-                <div className="rounded-[1.25rem] border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 sm:rounded-[1.75rem] sm:p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-300 sm:text-sm">
-                    Backend first mindset
-                  </p>
-                  <p className="mt-3 text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8">
-                    I build scalable backend systems using Node.js, NestJS, and
-                    TypeORM, with hands-on experience designing APIs, handling
-                    business logic, and working with PostgreSQL, MSSQL, and
-                    MongoDB.
-                  </p>
-                </div>
+      <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-12 lg:gap-10">
+        <div className="min-w-0 lg:col-span-7">
+          <ApiConsole />
+        </div>
 
-                <div className="rounded-[1.25rem] border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-white/5 sm:rounded-[1.75rem] sm:p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-300 sm:text-sm">
-                    Strong product UI sense
-                  </p>
-                  <p className="mt-3 text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8">
-                    On the frontend, I work with React and Next.js to create
-                    responsive, polished interfaces with clean structure and
-                    strong attention to detail.
-                  </p>
-                </div>
-
-                <div className="relative overflow-hidden rounded-[1.25rem] border border-cyan-200 bg-white p-5 shadow-sm dark:border-cyan-400/20 dark:bg-white/5 sm:rounded-[1.75rem] sm:p-6">
-                  <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500" />
-                  <p className="text-xs font-semibold uppercase tracking-[0.18em] text-cyan-600 dark:text-cyan-300 sm:text-sm">
-                    Current work
-                  </p>
-                  <p className="mt-3 text-sm leading-7 text-zinc-700 dark:text-zinc-200 sm:text-base sm:leading-8">
-                    Right now, I work on an internal app in the travel industry
-                    and a billing platform for an external client, contributing
-                    across backend architecture, APIs, database logic, and
-                    front-end delivery.
-                  </p>
-                </div>
-              </div>
+        <div className="grid content-between gap-8 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:gap-6">
+          {facts.map((fact, index) => (
+            <div
+              key={fact.title}
+              data-reveal="up"
+              style={{ "--d": `${index * 80}ms` }}
+            >
+              <h3 className="font-semibold">{fact.title}</h3>
+              <p className="mt-1 max-w-[52ch] text-sm text-muted">
+                {fact.text}{" "}
+                <Link href={fact.href} className="link">
+                  {fact.link}
+                </Link>
+              </p>
             </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-1">
-              <div className="info-card">
-                <p className="info-label">Focus</p>
-                <p className="info-value">Full stack web apps</p>
-                <p className="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-300">
-                  Product-oriented development with strong backend ownership and
-                  polished frontend delivery.
-                </p>
-              </div>
-
-              <div className="info-card">
-                <p className="info-label">Frontend</p>
-                <p className="info-value">
-                  React, Next.js, Tailwind, Chakra UI
-                </p>
-                <p className="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-300">
-                  Building responsive, component-driven interfaces with clean UX
-                  and attention to detail.
-                </p>
-              </div>
-
-              <div className="info-card">
-                <p className="info-label">Backend</p>
-                <p className="info-value">
-                  NestJS, TypeORM, PostgreSQL, MSSQL, MongoDB
-                </p>
-                <p className="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-300">
-                  APIs, data modeling, reporting flows, authentication, and
-                  scalable application logic.
-                </p>
-              </div>
-
-              <div className="info-card">
-                <p className="info-label">Workflow</p>
-                <p className="info-value">Azure, Git, Jira, Agile / Scrum</p>
-                <p className="mt-2 text-sm leading-7 text-zinc-600 dark:text-zinc-300">
-                  Comfortable with deployment workflows, collaboration, and
-                  day-to-day product development processes.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Reveal>
+          ))}
+        </div>
       </div>
     </section>
   );

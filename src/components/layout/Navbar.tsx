@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BsFillMoonStarsFill, BsSun } from "react-icons/bs";
 import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
 import { personalInfo } from "../../data/personal";
+import ThemeIcon from "../ui/ThemeIcon";
 
 type NavbarProps = {
   isDark: boolean;
@@ -128,10 +128,10 @@ export default function Navbar({ isDark, onToggleTheme }: NavbarProps) {
             </div>
 
             <div
-              className={`flex items-center gap-2 overflow-hidden transition-all duration-300 ${
+              className={`-m-2 flex items-center gap-2 overflow-hidden p-2 transition-all duration-300 ${
                 shouldExpand
-                  ? "max-w-[140px] opacity-100"
-                  : "pointer-events-none max-w-0 opacity-0 md:pointer-events-auto md:max-w-[140px] md:opacity-100"
+                  ? "max-w-[156px] opacity-100"
+                  : "pointer-events-none max-w-0 opacity-0 md:pointer-events-auto md:max-w-[156px] md:opacity-100"
               }`}
             >
               <button
@@ -146,7 +146,7 @@ export default function Navbar({ isDark, onToggleTheme }: NavbarProps) {
                     : "border-zinc-200 bg-white text-zinc-700 dark:border-white/10 dark:bg-white/5 dark:text-yellow-300"
                 }`}
               >
-                {isDark ? <BsSun /> : <BsFillMoonStarsFill />}
+                <ThemeIcon />
               </button>
 
               <button

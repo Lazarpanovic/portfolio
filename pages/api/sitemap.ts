@@ -13,17 +13,21 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     "/blogs",
   ];
 
-  const blogPages = blogPosts.map((post) => `/blog/${post.slug}`);
-
-  const allPages = [...staticPages, ...blogPages];
+  // only real dates: search engines ignore lastmod once it proves unreliable
+  const allPages = [
+    ...staticPages.map((path) => ({ path, updated: "" })),
+    ...blogPosts.map(({ slug, updated }) => ({
+      path: `/blog/${slug}`,
+      updated,
+    })),
+  ];
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${allPages
   .map(
-    (path) => `  <url>
-    <loc>${baseUrl}${path}</loc>
-    <lastmod>${new Date().toISOString()}</lastmod>
+    ({ path, updated }) => `  <url>
+    <loc>${baseUrl}${path}</loc>${updated && `\n    <lastmod>${updated}</lastmod>`}
   </url>`,
   )
   .join("\n")}

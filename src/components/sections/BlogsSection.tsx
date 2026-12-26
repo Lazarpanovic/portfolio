@@ -1,72 +1,93 @@
 import Link from "next/link";
-import { BsArrowUpRight } from "react-icons/bs";
-import Reveal from "../ui/Reveal";
-import SectionHeading from "../ui/SectionHeading";
+import { useEffect, useRef, useState } from "react";
+import { BsArrowRight } from "react-icons/bs";
 import { blogPosts } from "../../data/blogs";
+import { HighlightedCode } from "../ui/CodeBlock";
+import Title from "../ui/Title";
 
+const latest = blogPosts.slice(0, 5);
+
+/**
+ * On wide screens a code window stays in place while the posts scroll past it,
+ * and the code of the post in the middle pours over the previous one.
+ * On smaller screens the posts are a plain list.
+ */
 export default function BlogsSection() {
-  const featuredPost = blogPosts.find((post) => post.featured) ?? blogPosts[0];
+  const list = useRef<HTMLUListElement | null>(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const posts = Array.from(list.current?.children ?? []);
+
+    // a thin line across the middle of the screen: the post on it is active
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries.find((entry) => entry.isIntersecting);
+        if (current) setActive(posts.indexOf(current.target));
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+
+    posts.forEach((post) => observer.observe(post));
+    return () => observer.disconnect();
+  }, []);
 
   return (
-    <section
-      id="blogs"
-      className="mx-auto max-w-7xl px-6 py-16 sm:px-8 sm:py-20 lg:px-10"
-    >
-      <Reveal>
-        <>
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <SectionHeading
-              label="Blog"
-              title="Short articles on backend systems, full stack development, and database-driven applications."
-              className="max-w-4xl"
-            />
-
-            <Link
-              href="/blogs"
-              className="inline-flex items-center gap-2 self-start rounded-full border border-zinc-300 px-4 py-2.5 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-cyan-500 hover:text-cyan-600 dark:border-white/10 dark:hover:border-cyan-400 dark:hover:text-cyan-300 sm:px-5 sm:py-3"
-            >
-              View all blogs <BsArrowUpRight />
-            </Link>
-          </div>
-
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8">
-            I write about practical backend architecture, full stack product
-            work, and what I learn while building modern web applications.
-          </p>
-        </>
-      </Reveal>
-
-      <Reveal className="mt-8 sm:mt-12">
+    <section id="blogs" className="wrap pb-[clamp(4rem,7vw,7rem)]">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <Title>What I write about</Title>
         <Link
-          href={`/blog/${featuredPost.slug}`}
-          className="group block overflow-hidden rounded-[2rem] border border-zinc-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl dark:border-white/10 dark:bg-white/5 sm:p-8"
+          href="/blogs"
+          data-reveal="up"
+          className="btn btn-quiet fill self-start"
         >
-          <div className="flex flex-wrap items-center gap-3 text-sm">
-            <span className="inline-flex rounded-full bg-cyan-50 px-3 py-1 font-semibold text-cyan-700 dark:bg-cyan-400/10 dark:text-cyan-300">
-              Featured
-            </span>
-            <span className="text-zinc-500 dark:text-zinc-400">
-              {featuredPost.category}
-            </span>
-            <span className="text-zinc-400">•</span>
-            <span className="text-zinc-500 dark:text-zinc-400">
-              {featuredPost.readingTime}
-            </span>
-          </div>
-
-          <h3 className="mt-5 max-w-3xl text-2xl font-bold tracking-tight transition group-hover:text-cyan-600 dark:group-hover:text-cyan-300 sm:text-3xl">
-            {featuredPost.title}
-          </h3>
-
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-zinc-600 dark:text-zinc-300 sm:text-base sm:leading-8">
-            {featuredPost.excerpt}
-          </p>
-
-          <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-cyan-600 dark:text-cyan-300">
-            Read article <BsArrowUpRight />
-          </div>
+          All blogs <BsArrowRight aria-hidden="true" />
         </Link>
-      </Reveal>
+      </div>
+
+      <div className="mt-8 lg:mt-4 lg:grid lg:grid-cols-12 lg:gap-14">
+        <div aria-hidden="true" className="hidden lg:col-span-7 lg:block">
+          <div className="post-window">
+            {latest.map(({ slug, preview }, index) => (
+              <div
+                key={slug}
+                data-on={index <= active}
+                className="post-code bg-surface"
+              >
+                <p className="border-b border-line bg-well px-5 py-3 text-[13px] font-medium">
+                  {preview.label}
+                </p>
+                <div className="post-code-lines">
+                  <HighlightedCode {...preview} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <ul ref={list} className="space-y-3 lg:col-span-5 lg:space-y-0">
+          {latest.map((post, index) => (
+            <li
+              key={post.slug}
+              data-on={index === active}
+              data-reveal="up"
+              className="post-stop"
+            >
+              <Link href={`/blog/${post.slug}`} className="group block">
+                <h3 className="text-lg leading-snug transition-colors duration-300 group-hover:text-accent lg:text-2xl">
+                  {post.title}
+                </h3>
+                <p className="mt-2 text-sm text-muted lg:text-base">
+                  {post.excerpt}
+                </p>
+                <p className="mt-3 text-[13px] text-muted">
+                  {post.category}, {post.readingTime}
+                </p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -1,38 +1,25 @@
 import Head from "next/head";
-import { useMemo } from "react";
-import Footer from "../src/components/layout/Footer";
-import Navbar from "../src/components/layout/Navbar";
 import AboutSection from "../src/components/sections/AboutSection";
 import ContactSection from "../src/components/sections/ContactSection";
 import ExperienceSection from "../src/components/sections/ExperienceSection";
 import HeroSection from "../src/components/sections/HeroSection";
+import NumbersSection from "../src/components/sections/NumbersSection";
+import ProcessSection from "../src/components/sections/ProcessSection";
 import ProjectsSection from "../src/components/sections/ProjectsSection";
 import SkillsSection from "../src/components/sections/SkillsSection";
-import { useTheme } from "../src/hooks/use-theme";
 import CtaSection from "../src/components/sections/CtaSection";
 import BlogsSection from "../src/components/sections/BlogsSection";
 
 export default function Home() {
-  const { isDark, toggleTheme } = useTheme();
-  const currentYear = useMemo(() => new Date().getFullYear(), []);
-
-  const scrollToSection = (id: string) => {
-    const section = document.getElementById(id);
-
-    if (section) {
-      section.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  };
-
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: "Lazar Panović",
     url: "https://www.lazarpanovic.dev/",
     image: "https://www.lazarpanovic.dev/og.png",
-    jobTitle: "Full Stack Developer",
+    jobTitle: "Software Engineer",
     description:
-      "Full Stack Developer specialized in NestJS, Node.js, Next.js, and scalable backend systems.",
+      "Full stack software engineer specialized in NestJS, Node.js, Next.js, and scalable backend systems.",
     sameAs: [
       "https://www.linkedin.com/in/lazar-panovi%C4%87-252160209/",
       "https://github.com/Lazarpanovic",
@@ -58,26 +45,26 @@ export default function Home() {
   };
 
   return (
-    <div className={isDark ? "dark" : ""}>
+    <>
       <Head>
         <title>
-          Lazar Panović | Full Stack Developer | NestJS, Node.js, Next.js
+          Lazar Panović | Software Engineer | NestJS, Node.js, Next.js
         </title>
 
         <meta
           name="description"
-          content="Full Stack Developer specialized in NestJS, Node.js, Next.js, and scalable backend systems. Building APIs, database-driven applications, and modern web platforms."
+          content="Full stack software engineer specialized in NestJS, Node.js, Next.js, and scalable backend systems. Building APIs, database-driven applications, and modern web platforms."
         />
 
         <link rel="canonical" href="https://www.lazarpanovic.dev/" />
 
         <meta
           property="og:title"
-          content="Lazar Panović | Full Stack Developer | NestJS, Node.js, Next.js"
+          content="Lazar Panović | Software Engineer | NestJS, Node.js, Next.js"
         />
         <meta
           property="og:description"
-          content="Full Stack Developer specialized in NestJS, Node.js, Next.js, and scalable backend systems. Building APIs, database-driven applications, and modern web platforms."
+          content="Full stack software engineer specialized in NestJS, Node.js, Next.js, and scalable backend systems. Building APIs, database-driven applications, and modern web platforms."
         />
         <meta
           property="og:image"
@@ -85,7 +72,7 @@ export default function Home() {
         />
         <meta
           property="og:image:alt"
-          content="Lazar Panović - Full Stack Developer portfolio"
+          content="Lazar Panović - Software Engineer portfolio"
         />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
@@ -97,11 +84,11 @@ export default function Home() {
         <meta name="twitter:card" content="summary_large_image" />
         <meta
           name="twitter:title"
-          content="Lazar Panović | Full Stack Developer | NestJS, Node.js, Next.js"
+          content="Lazar Panović | Software Engineer | NestJS, Node.js, Next.js"
         />
         <meta
           name="twitter:description"
-          content="Full Stack Developer specialized in NestJS, Node.js, Next.js, and scalable backend systems. Building APIs, database-driven applications, and modern web platforms."
+          content="Full stack software engineer specialized in NestJS, Node.js, Next.js, and scalable backend systems. Building APIs, database-driven applications, and modern web platforms."
         />
         <meta
           name="twitter:image"
@@ -109,7 +96,7 @@ export default function Home() {
         />
         <meta
           name="twitter:image:alt"
-          content="Lazar Panović - Full Stack Developer portfolio"
+          content="Lazar Panović - Software Engineer portfolio"
         />
         <script
           type="application/ld+json"
@@ -121,21 +108,16 @@ export default function Home() {
         />
       </Head>
 
-      <main className="min-h-screen bg-zinc-50 text-zinc-900 transition-colors duration-300 dark:bg-zinc-950 dark:text-white">
-        <Navbar isDark={isDark} onToggleTheme={toggleTheme} />
-        <section className="mx-auto max-w-7xl px-6 pb-16 pt-16 sm:px-8 lg:px-10">
-          <HeroSection onScrollToSection={scrollToSection} />
-        </section>
-
-        <AboutSection />
-        <ExperienceSection />
-        <SkillsSection />
-        <ProjectsSection />
-        <BlogsSection />
-        <CtaSection />
-        <ContactSection />
-        <Footer currentYear={currentYear} />
-      </main>
-    </div>
+      <HeroSection />
+      <AboutSection />
+      <NumbersSection />
+      <ProcessSection />
+      <ExperienceSection />
+      <SkillsSection />
+      <ProjectsSection />
+      <BlogsSection />
+      <CtaSection />
+      <ContactSection />
+    </>
   );
 }

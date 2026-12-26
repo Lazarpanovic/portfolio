@@ -11,6 +11,11 @@ import {
   SiDocker,
   SiDigitalocean,
   SiFigma,
+  SiRedis,
+  SiExpo,
+  SiFirebase,
+  SiGithubactions,
+  SiClaude,
   SiGit,
 } from "react-icons/si";
 import { VscAzure } from "react-icons/vsc";
@@ -30,6 +35,7 @@ export const skillGroups: SkillGroup[] = [
       { label: "Tailwind", icon: SiTailwindcss },
       { label: "Chakra UI", icon: SiChakraui },
       { label: "Ant Design", icon: SiAntdesign },
+      { label: "React Native", icon: SiExpo },
     ],
   },
   {
@@ -40,6 +46,7 @@ export const skillGroups: SkillGroup[] = [
       { label: "NestJS", icon: SiNestjs },
       { label: "PostgreSQL", icon: SiPostgresql },
       { label: "MSSQL", icon: DiMsqlServer },
+      { label: "Redis", icon: SiRedis },
       { label: "Git", icon: SiGit },
       { label: "Docker", icon: SiDocker },
     ],
@@ -51,6 +58,9 @@ export const skillGroups: SkillGroup[] = [
     items: [
       { label: "Azure", icon: VscAzure },
       { label: "DigitalOcean", icon: SiDigitalocean },
+      { label: "Firebase", icon: SiFirebase },
+      { label: "GitHub Actions", icon: SiGithubactions },
+      { label: "Claude Code", icon: SiClaude },
       { label: "Figma", icon: SiFigma },
     ],
   },

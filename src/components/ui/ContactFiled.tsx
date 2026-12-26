@@ -9,6 +9,13 @@ type ContactFieldProps = {
   ) => void;
 };
 
+const autoComplete: Record<string, string> = {
+  firstName: "given-name",
+  lastName: "family-name",
+  email: "email",
+  phone: "tel",
+};
+
 export default function ContactField({
   label,
   name,
@@ -27,14 +34,21 @@ export default function ContactField({
           value={value}
           onChange={onChange}
           placeholder=" "
-          className="floating-input peer"
+          autoComplete={autoComplete[name]}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${name}-error` : undefined}
+          className="floating-input"
         />
         <label htmlFor={name} className="floating-label">
           {label}
         </label>
       </div>
 
-      {error ? <p className="input-error-text">{error}</p> : null}
+      {error ? (
+        <p id={`${name}-error`} className="input-error-text">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
