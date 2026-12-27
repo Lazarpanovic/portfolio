@@ -35,12 +35,12 @@ export default function HeroSection() {
     <section
       ref={ref}
       id="hero"
-      className="wrap relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-[var(--nav)]"
+      className="wrap relative isolate flex min-h-[100svh] overflow-hidden pt-[var(--nav)] lg:items-center lg:pb-16"
     >
       <SignalField target=".hero-avatar" />
 
-      <div className="grid w-full items-center gap-10 lg:grid-cols-[1fr_auto] lg:gap-20 lg:pr-[6vw]">
-        <div className="hero-content order-2 lg:order-1">
+      <div className="flex w-full flex-col items-center gap-8 lg:grid lg:grid-cols-[1fr_auto] lg:gap-20 lg:pr-[6vw]">
+        <div className="hero-content my-auto w-full text-center lg:my-0 lg:text-left">
           <h1 className="text-[clamp(2.5rem,1.9rem+2.6vw,4.25rem)] leading-[1.05] tracking-[-0.035em]">
             <span className="sr-only">
               {personalInfo.name}, software engineer
@@ -52,7 +52,7 @@ export default function HeroSection() {
 
           <p
             data-reveal="up"
-            className="mt-5 max-w-[46ch] text-lead text-muted"
+            className="mx-auto mt-4 max-w-[46ch] text-lead text-muted lg:mx-0 lg:mt-5"
             style={{ "--d": "120ms" }}
           >
             Full stack software engineer from Serbia. I build scalable APIs,
@@ -61,7 +61,7 @@ export default function HeroSection() {
 
           <div
             data-reveal="up"
-            className="mt-8 flex flex-wrap items-center gap-3"
+            className="mt-6 flex flex-wrap items-center justify-center gap-3 lg:mt-8 lg:justify-start"
             style={{ "--d": "220ms" }}
           >
             <a href="#projects" className="btn btn-primary fill">
@@ -75,7 +75,7 @@ export default function HeroSection() {
             >
               Resume <AiOutlineCloudDownload aria-hidden="true" />
             </a>
-            <span className="flex gap-1 sm:ml-2">
+            <span className="flex basis-full justify-center gap-1 sm:ml-2 sm:basis-auto">
               {socials.map(({ label, href, icon: Icon }) => (
                 <a
                   key={label}
@@ -93,8 +93,8 @@ export default function HeroSection() {
           </div>
         </div>
 
-        <div className="hero-avatar order-1 w-fit lg:order-2">
-          <Avatar className="h-[190px] lg:h-[clamp(280px,42svh,380px)]" />
+        <div className="hero-avatar w-fit">
+          <Avatar className="h-[clamp(190px,100svh-460px,380px)] lg:h-[clamp(280px,42svh,380px)]" />
         </div>
       </div>
     </section>

@@ -38,10 +38,13 @@ export default function Avatar({ className = "" }: AvatarProps) {
       });
     };
 
+    // on a touch screen it looks at the tap
     window.addEventListener("pointermove", look, { passive: true });
+    window.addEventListener("pointerdown", look, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", look);
+      window.removeEventListener("pointerdown", look);
     };
   }, []);
 

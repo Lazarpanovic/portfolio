@@ -15,7 +15,7 @@ type ThemeContextValue = {
 };
 
 const ThemeContext = createContext<ThemeContextValue>({
-  isDark: true,
+  isDark: false,
   toggleTheme: () => {},
 });
 
@@ -87,7 +87,7 @@ async function pour(origin: HTMLElement, swap: () => void) {
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
   const isBusy = useRef(false);
 
   // the boot script in _document has already put the right class on <html>

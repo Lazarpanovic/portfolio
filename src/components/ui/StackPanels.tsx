@@ -2,8 +2,10 @@ import { ReactNode, useRef } from "react";
 import { clamp01, useScrollFrame } from "../../hooks/use-scroll-frame";
 
 // each panel shrinks a little while the next one slides over it
-const update = (list: HTMLElement) => {
-  const panels = Array.from(list.children) as HTMLElement[];
+export const pileUp = (list: HTMLElement) => {
+  const panels = (Array.from(list.children) as HTMLElement[]).filter(
+    (panel) => panel.offsetHeight > 0,
+  );
   const tops = panels.map((panel) => panel.getBoundingClientRect().top);
 
   panels.forEach((panel, index) => {
@@ -20,7 +22,7 @@ const update = (list: HTMLElement) => {
 /** Cards that stick under the navigation and pile up while scrolling. */
 export default function StackPanels({ children }: { children: ReactNode[] }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  useScrollFrame(ref, update);
+  useScrollFrame(ref, pileUp);
 
   return (
     <div ref={ref} className="space-y-4">
