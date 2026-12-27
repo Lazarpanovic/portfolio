@@ -5,18 +5,28 @@ import { projects } from "../../data/projects";
 import ProjectMockup from "../ui/ProjectMockup";
 import Title from "../ui/Title";
 
-// keep in sync with the `pin` screen in tailwind.config.js
+// keep in sync with .slider in globals.css
 const PINNED =
-  "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference)";
+  "(min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference), (max-width: 1023px) and (orientation: portrait) and (prefers-reduced-motion: no-preference)";
+/** How far a finger has to move to change the project. */
+const SWIPE = 40;
+
+// measured on the stage: a phone window changes height with its address bar
+const scrollLength = (slider: HTMLElement) =>
+  slider.offsetHeight - (slider.firstElementChild as HTMLElement).offsetHeight;
 
 /**
- * One slider, two ways to drive it. With room, the stage is pinned and the page
- * scroll (or a drag) moves it sideways; otherwise it is a native swipe row.
+ * One slider, two ways to drive it. The stage is pinned and the page scroll
+ * (or a drag or swipe) moves it sideways; without room it is a native swipe row.
  */
 export default function ProjectsSection() {
   const section = useRef<HTMLDivElement | null>(null);
   const track = useRef<HTMLUListElement | null>(null);
-  const drag = useRef<{ x: number; moved: boolean } | null>(null);
+  const drag = useRef<{
+    x: number;
+    moved: boolean;
+    from: { x: number; index: number };
+  } | null>(null);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -35,7 +45,7 @@ export default function ProjectsSection() {
 
       if (pinned.matches) {
         const travel = row.scrollWidth - row.clientWidth;
-        const progress = -box.top / (box.height - window.innerHeight);
+        const progress = -box.top / scrollLength(stage);
         const x = Math.min(1, Math.max(0, progress)) * travel;
         row.style.transform = `translate3d(${-x}px, 0, 0)`;
       } else {
@@ -89,10 +99,9 @@ export default function ProjectsSection() {
     const x = Math.min(travel, Math.max(0, centred));
 
     if (window.matchMedia(PINNED).matches) {
-      const box = stage.getBoundingClientRect();
-      const length = box.height - window.innerHeight;
+      const { top } = stage.getBoundingClientRect();
       window.scrollTo({
-        top: window.scrollY + box.top + (x / travel) * length,
+        top: window.scrollY + top + (x / travel) * scrollLength(stage),
       });
     } else {
       row.scrollTo({ left: x, behavior: "smooth" });
@@ -100,9 +109,13 @@ export default function ProjectsSection() {
   };
 
   const onPointerDown = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse" || event.button !== 0) return;
+    if (event.button !== 0) return;
     if (!window.matchMedia(PINNED).matches) return;
-    drag.current = { x: event.clientX, moved: false };
+    drag.current = {
+      x: event.clientX,
+      moved: false,
+      from: { x: event.clientX, index: active },
+    };
   };
 
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
@@ -122,7 +135,20 @@ export default function ProjectsSection() {
     }
 
     drag.current.x = event.clientX;
-    window.scrollBy({ top: -dx * 1.4, behavior: "instant" });
+    const speed = event.pointerType === "mouse" ? 1.4 : 1;
+    window.scrollBy({ top: -dx * speed, behavior: "instant" });
+  };
+
+  const onPointerUp = (event: PointerEvent) => {
+    const ended = drag.current;
+    drag.current = null;
+    if (!ended?.moved || event.pointerType === "mouse") return;
+
+    // a swipe ends on a project, never between two
+    const distance = event.clientX - ended.from.x;
+    const step = Math.abs(distance) < SWIPE ? 0 : distance < 0 ? 1 : -1;
+    const last = projects.length - 1;
+    goTo(Math.min(last, Math.max(0, ended.from.index + step)));
   };
 
   // a tabbed-to link may sit in a panel that is still off screen
@@ -140,7 +166,7 @@ export default function ProjectsSection() {
             </Title>
             <p
               data-reveal="up"
-              className="max-w-[56ch] text-sm text-muted lg:col-span-5"
+              className="slider-intro max-w-[56ch] text-sm text-muted lg:col-span-5"
             >
               Four live builds, from a full stack finance tracker with a NestJS
               backend to a drag-and-drop Kanban board.{" "}
@@ -160,7 +186,8 @@ export default function ProjectsSection() {
             className="slider-track"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
-            onPointerUp={() => {
+            onPointerUp={onPointerUp}
+            onPointerCancel={() => {
               drag.current = null;
             }}
             onDragStart={(event) => event.preventDefault()}
@@ -176,7 +203,7 @@ export default function ProjectsSection() {
                 </div>
                 <div className="slider-text">
                   <h3 className="text-xl">{project.title}</h3>
-                  <p className="mt-3 text-sm text-muted">
+                  <p className="slider-description mt-3 text-sm text-muted">
                     {project.description}
                   </p>
                   <p className="mb-6 mt-4 text-sm font-medium">
@@ -197,7 +224,7 @@ export default function ProjectsSection() {
             ))}
           </ul>
 
-          <div className="wrap flex items-center justify-between gap-4 pt-6">
+          <div className="slider-controls wrap flex items-center justify-between gap-4 pt-6">
             <div className="hidden gap-7 lg:flex">
               {projects.map((project, index) => (
                 <button

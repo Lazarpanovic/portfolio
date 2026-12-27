@@ -3,7 +3,7 @@ import { experienceItems } from "./experience";
 import { personalInfo } from "./personal";
 import { projects } from "./projects";
 import { skillGroups } from "./skills";
-import { commitsByYear, stats } from "./stats";
+import { stats } from "./stats";
 
 /** What /api/me/[resource] answers with: the same data the page is built from. */
 const resources = {
@@ -39,12 +39,7 @@ const resources = {
       url: href,
       stack: tags,
     })),
-  stats: () => ({
-    ...stats,
-    commitsByYear: Object.fromEntries(
-      commitsByYear.map(({ year, commits }) => [year, commits]),
-    ),
-  }),
+  stats: () => stats,
   posts: () =>
     blogPosts.map(({ title, slug, category, readingTime }) => ({
       title,

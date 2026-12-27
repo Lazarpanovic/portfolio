@@ -29,8 +29,10 @@ export default function PostCard({ post, wide }: PostCardProps) {
         <h2 className="text-xl leading-snug transition-colors duration-300 group-hover:text-accent">
           {post.title}
         </h2>
-        <p className="mt-2 text-[15px] text-muted">{post.excerpt}</p>
-        <p className="mt-auto flex items-center justify-between gap-4 pt-5 text-[13px] text-muted">
+        <p className="post-card-excerpt mt-2 text-[15px] text-muted">
+          {post.excerpt}
+        </p>
+        <p className="mt-auto flex items-center justify-between gap-4 pt-4 text-[13px] text-muted">
           {post.category}, {post.readingTime}
           <BsArrowUpRight
             aria-hidden="true"

@@ -18,7 +18,7 @@ export function usePageMotion(path: string) {
           }
         }
       },
-      { rootMargin: "0px 0px -1% 0px" },
+      { rootMargin: "0px 0px -8% 0px" },
     );
 
     document

@@ -1,21 +1,15 @@
-import { commitsByYear, stats } from "../../data/stats";
+import { siteCommits, stats } from "../../data/stats";
 import Odometer from "../ui/Odometer";
 import Title from "../ui/Title";
-
-const busiest = Math.max(...commitsByYear.map(({ commits }) => commits));
-
-const chartLabel = `Commits by year: ${commitsByYear
-  .map(({ year, commits }) => `${commits} in ${year}`)
-  .join(", ")}`;
 
 export default function NumbersSection() {
   return (
     <section id="numbers" className="wrap pb-[clamp(4rem,7vw,7rem)]">
       <Title>The work so far, counted</Title>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-12 lg:grid-cols-12 lg:gap-4">
+      <div className="mt-8 grid grid-cols-2 gap-3 lg:mt-12 lg:grid-cols-12 lg:gap-4">
         <div data-reveal="up" className="lg:col-span-3">
-          <div className="card flex h-full flex-col justify-between gap-10 p-6">
+          <div className="card flex h-full flex-col justify-between gap-6 p-5 sm:gap-10 sm:p-6">
             <Odometer value={stats.years} className="text-[2.75rem]" />
             <p className="text-sm text-muted">
               <strong className="block font-semibold text-ink">
@@ -31,7 +25,7 @@ export default function NumbersSection() {
           className="lg:col-span-3"
           style={{ "--d": "90ms" }}
         >
-          <div className="card flex h-full flex-col justify-between gap-10 p-6">
+          <div className="card flex h-full flex-col justify-between gap-6 p-5 sm:gap-10 sm:p-6">
             <Odometer value={stats.projects} className="text-[2.75rem]" />
             <p className="text-sm text-muted">
               <strong className="block font-semibold text-ink">
@@ -44,7 +38,7 @@ export default function NumbersSection() {
 
         <div
           data-reveal="up"
-          className="sm:col-span-2 lg:col-span-6"
+          className="col-span-2 lg:col-span-6"
           style={{ "--d": "180ms" }}
         >
           <div className="card grid h-full gap-8 p-6 sm:grid-cols-2">
@@ -58,31 +52,20 @@ export default function NumbersSection() {
               </p>
             </div>
 
-            <div
-              role="img"
-              aria-label={chartLabel}
-              data-reveal="bars"
-              className="flex h-44 items-end gap-2"
+            <ul
+              aria-label="Some commits of this site"
+              data-reveal="log"
+              className="commit-log self-center"
             >
-              {commitsByYear.map(({ year, commits }, index) => (
-                <div
-                  key={year}
-                  className="group flex h-full flex-1 flex-col justify-end gap-1.5 text-center text-xs tabular-nums text-muted"
-                >
-                  <span className="transition-colors group-hover:text-ink">
-                    {commits}
+              {siteCommits.map(({ hash, message }, index) => (
+                <li key={hash} style={{ "--i": index }}>
+                  <span className="block text-sm font-medium">{message}</span>
+                  <span className="block font-mono text-xs text-muted">
+                    {hash}
                   </span>
-                  <span
-                    className="bar"
-                    style={{
-                      "--i": index,
-                      height: `${(commits / busiest) * 68}%`,
-                    }}
-                  />
-                  <span>{year}</span>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         </div>
       </div>

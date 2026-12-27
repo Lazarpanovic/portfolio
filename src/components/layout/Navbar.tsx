@@ -17,6 +17,13 @@ const mobileLinks = [
   { href: "/#contact", label: "Contact" },
 ];
 
+const contactLinks = [
+  { href: `mailto:${personalInfo.email}`, label: "Email" },
+  { href: personalInfo.linkedin, label: "LinkedIn" },
+  { href: personalInfo.github, label: "GitHub" },
+  { href: personalInfo.resume, label: "Resume" },
+];
+
 export default function Navbar({ isDark, onToggleTheme }: NavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -55,6 +62,32 @@ export default function Navbar({ isDark, onToggleTheme }: NavbarProps) {
     };
   }, []);
 
+  // the page behind the open menu can't be scrolled or reached with Tab
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const page = document.querySelectorAll("main, footer");
+    const close = () => {
+      setIsMenuOpen(false);
+      setIsExpanded(false);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+
+    document.documentElement.style.overflow = "hidden";
+    page.forEach((element) => element.setAttribute("inert", ""));
+    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("popstate", close);
+
+    return () => {
+      document.documentElement.style.overflow = "";
+      page.forEach((element) => element.removeAttribute("inert"));
+      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("popstate", close);
+    };
+  }, [isMenuOpen]);
+
   const shouldExpand = !isScrolled || isExpanded || isMenuOpen;
 
   const toggleMobileExpand = () => {
@@ -70,6 +103,43 @@ export default function Navbar({ isDark, onToggleTheme }: NavbarProps) {
 
   return (
     <div className="fixed inset-x-0 top-4 z-[100] px-4 sm:px-6 lg:px-8">
+      {/* the menu covers the whole screen, under the bar with its close button */}
+      <div
+        id="mobile-menu"
+        data-open={isMenuOpen}
+        inert={!isMenuOpen}
+        className="mobile-menu md:hidden"
+      >
+        <ul className="my-auto">
+          {mobileLinks.map((link, index) => (
+            <li key={link.label} style={{ "--i": index }}>
+              <Link
+                href={link.href}
+                onClick={closeMenu}
+                className="block py-2.5 text-3xl font-semibold tracking-tight text-ink active:text-accent"
+              >
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <ul className="flex flex-wrap gap-x-6">
+          {contactLinks.map(({ href, label }, index) => (
+            <li key={label} style={{ "--i": mobileLinks.length + index }}>
+              <a
+                href={href}
+                {...(href.startsWith("mailto:")
+                  ? {}
+                  : { target: "_blank", rel: "noopener noreferrer" })}
+                className="block py-3 text-sm font-medium text-muted"
+              >
+                {label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div
         className={`mx-auto transition-all duration-300 ease-out ${
           shouldExpand ? "max-w-7xl" : isMobile ? "max-w-[220px]" : "max-w-3xl"
@@ -151,6 +221,8 @@ export default function Navbar({ isDark, onToggleTheme }: NavbarProps) {
 
               <button
                 aria-label="Toggle menu"
+                aria-expanded={isMenuOpen}
+                aria-controls="mobile-menu"
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleMenu();
@@ -165,35 +237,6 @@ export default function Navbar({ isDark, onToggleTheme }: NavbarProps) {
               </button>
             </div>
           </nav>
-
-          <div
-            className={`absolute left-0 right-0 top-[calc(100%+12px)] z-50 origin-top transition-all duration-300 md:hidden ${
-              isMenuOpen
-                ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-                : "pointer-events-none -translate-y-2 scale-95 opacity-0"
-            }`}
-          >
-            <div className="bg-white/92 dark:bg-zinc-950/88 rounded-[1.75rem] border border-zinc-200/80 p-4 shadow-2xl backdrop-blur-xl dark:border-white/10">
-              <div className="grid gap-3">
-                {mobileLinks.map((link, index) => (
-                  <Link
-                    key={link.label}
-                    href={link.href}
-                    onClick={closeMenu}
-                    className="group flex items-center justify-center rounded-2xl border border-zinc-200 bg-zinc-50 px-4 py-4 text-center text-base font-semibold text-zinc-700 transition duration-300 hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-white hover:text-cyan-600 hover:shadow-md dark:border-white/10 dark:bg-white/5 dark:text-zinc-200 dark:hover:border-cyan-400/30 dark:hover:text-cyan-300"
-                    style={{
-                      transitionDelay: isMenuOpen ? `${index * 40}ms` : "0ms",
-                    }}
-                  >
-                    <span className="relative">
-                      {link.label}
-                      <span className="absolute -bottom-1 left-1/2 h-px w-0 -translate-x-1/2 bg-cyan-500 transition-all duration-300 group-hover:w-full" />
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

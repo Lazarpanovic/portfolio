@@ -2,19 +2,24 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BsArrowRight } from "react-icons/bs";
 import { blogPosts } from "../../data/blogs";
+import { useScrollFrame } from "../../hooks/use-scroll-frame";
 import { HighlightedCode } from "../ui/CodeBlock";
+import { pileUp } from "../ui/StackPanels";
 import Title from "../ui/Title";
 
 const latest = blogPosts.slice(0, 5);
+/** Smaller screens show fewer posts, so the section stays short. */
+const DECK = 3;
 
 /**
  * On wide screens a code window stays in place while the posts scroll past it,
  * and the code of the post in the middle pours over the previous one.
- * On smaller screens the posts are a plain list.
+ * On smaller screens the newest posts are cards that pile up.
  */
 export default function BlogsSection() {
   const list = useRef<HTMLUListElement | null>(null);
   const [active, setActive] = useState(0);
+  useScrollFrame(list, pileUp);
 
   useEffect(() => {
     const posts = Array.from(list.current?.children ?? []);
@@ -39,7 +44,7 @@ export default function BlogsSection() {
         <Link
           href="/blogs"
           data-reveal="up"
-          className="btn btn-quiet fill self-start"
+          className="btn btn-quiet fill hidden lg:inline-flex"
         >
           All blogs <BsArrowRight aria-hidden="true" />
         </Link>
@@ -65,28 +70,45 @@ export default function BlogsSection() {
           </div>
         </div>
 
-        <ul ref={list} className="space-y-3 lg:col-span-5 lg:space-y-0">
+        <ul ref={list} className="space-y-4 lg:col-span-5 lg:space-y-0">
           {latest.map((post, index) => (
             <li
               key={post.slug}
               data-on={index === active}
               data-reveal="up"
-              className="post-stop"
+              className={index < DECK ? "post-stop" : "post-stop hidden"}
+              style={{ "--i": index }}
             >
               <Link href={`/blog/${post.slug}`} className="group block">
-                <h3 className="text-lg leading-snug transition-colors duration-300 group-hover:text-accent lg:text-2xl">
-                  {post.title}
-                </h3>
-                <p className="mt-2 text-sm text-muted lg:text-base">
-                  {post.excerpt}
-                </p>
-                <p className="mt-3 text-[13px] text-muted">
-                  {post.category}, {post.readingTime}
-                </p>
+                {index < DECK && (
+                  <div aria-hidden="true" className="post-card-stage lg:hidden">
+                    <div className="post-card-window">
+                      <HighlightedCode {...post.preview} />
+                    </div>
+                  </div>
+                )}
+                <div className="p-5 lg:p-0">
+                  <h3 className="text-lg leading-snug transition-colors duration-300 group-hover:text-accent lg:text-2xl">
+                    {post.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted lg:text-base">
+                    {post.excerpt}
+                  </p>
+                  <p className="mt-3 text-[13px] text-muted">
+                    {post.category}, {post.readingTime}
+                  </p>
+                </div>
               </Link>
             </li>
           ))}
         </ul>
+
+        <Link
+          href="/blogs"
+          className="btn btn-quiet fill mt-6 w-full lg:hidden"
+        >
+          All {blogPosts.length} blogs <BsArrowRight aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );
